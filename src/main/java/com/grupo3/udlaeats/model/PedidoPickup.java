@@ -5,6 +5,7 @@ import java.util.*;
 import jakarta.persistence.*;
 import org.openxava.annotations.*;
 import lombok.*;
+import com.grupo3.udlaeats.logica.*;
 
 @Entity @Getter @Setter
 @DiscriminatorValue("PICKUP")
@@ -25,7 +26,8 @@ public class PedidoPickup extends Pedido {
 
     @PrePersist
     void generarCodigoRetiro() {
-        if (codigoRetiro == null) {
+        // Corrección del hallazgo H1: OpenXava manda el campo vacío ("") y no null
+        if (codigoRetiro == null || codigoRetiro.isBlank()) {
             String letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
             StringBuilder sb = new StringBuilder();
             Random r = new Random();
@@ -41,6 +43,12 @@ public class PedidoPickup extends Pedido {
         BigDecimal total = BigDecimal.ZERO;
         for (DetallePedido d : detalles) total = total.add(d.getSubtotal());
         return total;
+    }
+
+    /** Proyecto 8: muestra en la pantalla el resultado del algoritmo de revisión del pedido. */
+    @Depends("detalles.subtotal")
+    public String getRevision() {
+        return ValidadorPedido.validar(this).toString();
     }
 
     /** RF-14: el restaurante valida el código antes de entregar. */
